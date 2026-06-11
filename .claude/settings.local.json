@@ -7,7 +7,23 @@
       "Bash(Select-Object -ExpandProperty StatusCode)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173)",
       "Bash(npx playwright *)",
-      "Bash(node playwright-verify.mjs)"
+      "Bash(node playwright-verify.mjs)",
+      "Bash(git *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$changed = (git status --porcelain 2>$null); if ($changed) { git add CLAUDE.md src public index.html package.json vite.config.js eslint.config.js .claude 2>$null; $staged = (git diff --cached --name-only 2>$null); if ($staged) { $names = (@($staged) | ForEach-Object { [IO.Path]::GetFileName($_.Trim()) } | Select-Object -First 5) -join ', '; git commit -m \"update: $names\"; git push }; exit 0 }",
+            "shell": "powershell",
+            "timeout": 30,
+            "statusMessage": "Saving to GitHub..."
+          }
+        ]
+      }
     ]
   }
 }
